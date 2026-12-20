@@ -1,0 +1,50 @@
+name: vram-guard
+label: VRAM Guard
+version: "1.0.0-rc.1"
+manifest_version: 2
+api_version: 1
+requires_hermes: ">=1.0.7"
+author: Kushy and VRAM Guard contributors
+license: MIT
+description: >-
+  Release an idle Hermes-managed llama.cpp model when a 3D editor opens or
+  free GPU memory runs low. Local-only, opt-in, with on-demand reload.
+tags: [llama.cpp, local-models, vram, gpu, nvidia, amd, 3d]
+provides_tools: []
+provides_hooks:
+  - pre_api_request
+  - post_api_request
+  - api_request_error
+  - pre_auxiliary_call
+  - post_auxiliary_call
+requires_env: []
+config_schema:
+  enabled:
+    type: bool
+    default: false
+    description: Start monitoring when the plugin loads.
+  mode:
+    type: str
+    default: auto
+    choices: [auto, process_only, vram_only]
+    description: Trigger on either signal, only named processes, or only measured low memory.
+  vram_free_threshold_mb:
+    type: int
+    default: 2048
+    description: Trigger below this many free MiB (0 disables the low-memory signal).
+  cooldown_minutes:
+    type: int
+    default: 5
+    description: Minimum minutes between unload attempts, from 0 to 1440.
+  check_interval_seconds:
+    type: int
+    default: 10
+    description: Seconds between completed checks, from 1 to 3600.
+  notify:
+    type: bool
+    default: true
+    description: Write state transitions to the local Hermes INFO log.
+  processes:
+    type: list
+    default: [UnrealEditor.exe, Unity.exe, Godot.exe, sbox-dev.exe, blender.exe]
+    description: Exact executable names. Case and a final .exe are ignored.
